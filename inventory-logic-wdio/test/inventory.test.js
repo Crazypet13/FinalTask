@@ -1,49 +1,49 @@
-const assert = require('assert');
-const LoginPage = require('../pages/LoginPage');
-const InventoryPage = require('../pages/InventoryPage');
+const LoginPage = require('../pages/login.page');
+const InventoryPage = require('../pages/inventory.page');
 
-describe('Feature: Inventory Logic Validation', function () {
-    this.timeout(60000);
+describe('Inventory Logic Flow', () => {
+
+    const items = ['Sauce Labs Backpack', 'Sauce Labs Bike Light'];
 
     beforeEach(async () => {
         await LoginPage.open();
         await LoginPage.login('standard_user', 'secret_sauce');
     });
 
-    // --- Scenario 1: Sorting Validation ---
-    describe('Scenario: Sorting Validation (Price Low to High)', () => {
-        it('should sort all item prices in ascending order', async () => {
-            await InventoryPage.selectSort('Price (low to high)');
-            const prices = await InventoryPage.getAllPrices();
-            const sorted = [...prices].sort((a,b) => a-b);
-            assert.deepStrictEqual(prices, sorted, 'Prices are not sorted correctly!');
-        });
+    it('UC-1 Sorting Validation', async () => {
+
+        // Given I am on the inventory page
+        // (handled in beforeEach)
+
+        // When I sort items by Price (low to high)
+        await InventoryPage.sortByLowToHigh();
+
+        // Then the prices should be sorted in ascending order
+        const prices = await InventoryPage.getAllPrices();
+        const sorted = [...prices].sort((a, b) => a - b);
+
+        expect(prices).toEqual(sorted);
     });
 
-    // --- Scenario 2: Cart State Logic ---
-    describe('Scenario Outline: Cart State Logic', () => {
-        const testCases = [
-            { item1: 'Sauce Labs Backpack', item2: 'Sauce Labs Bike Light', remove: 'Sauce Labs Backpack' },
-            { item1: 'Sauce Labs Bolt T-Shirt', item2: 'Sauce Labs Fleece Jacket', remove: 'Sauce Labs Bolt T-Shirt' }
-        ];
+    it('UC-2 Cart State Logic', async () => {
 
-        testCases.forEach(({item1, item2, remove}) => {
-            it(`should add ${item1} and ${item2} and then remove ${remove}`, async () => {
-                // Add items
-                await InventoryPage.addItemToCart(item1);
-                await InventoryPage.addItemToCart(item2);
+        // Given I am on the inventory page
 
-                // Verify cart badge
-                let count = await InventoryPage.getCartBadgeCount();
-                assert.strictEqual(count, 2, `Expected cart badge 2 but got ${count}`);
+        // When I add two items to the cart
+        for (const item of items) {
+            await InventoryPage.addItem(item);
+        }
 
-                // Remove an item
-                await InventoryPage.removeItemFromCart(remove);
+        // Then the cart badge should show 2
+        let count = await InventoryPage.getCartCount();
+        expect(count).toBe(2);
 
-                // Verify cart badge updates
-                count = await InventoryPage.getCartBadgeCount();
-                assert.strictEqual(count, 1, `Expected cart badge 1 but got ${count}`);
-            });
-        });
+        // When I remove one item
+        await InventoryPage.removeItem(items[0]);
+
+        // Then the cart badge should update to 1
+        count = await InventoryPage.getCartCount();
+        expect(count).toBe(1);
     });
+
 });

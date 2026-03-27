@@ -1,30 +1,39 @@
 class InventoryPage {
-    get sortDropdown() { return $('//select[@data-test="product_sort_container"]'); }
-    get itemPrices() { return $$('//div[@class="inventory_item_price"]'); }
+    get sortDropdown() { return $('//select[@class="product_sort_container"]'); }
+    get inventoryPrices() { return $$('//div[@class="inventory_item_price"]'); }
     get cartBadge() { return $('//span[@class="shopping_cart_badge"]'); }
 
-    async selectSort(optionText) {
-        await this.sortDropdown.selectByVisibleText(optionText);
+    addToCartButton(itemName) {
+        return $(`//div[text()="${itemName}"]/ancestor::div[@class="inventory_item"]//button`);
+    }
+
+    removeButton(itemName) {
+        return $(`//div[text()="${itemName}"]/ancestor::div[@class="inventory_item"]//button[text()="Remove"]`);
+    }
+
+    async sortByLowToHigh() {
+        await this.sortDropdown.selectByVisibleText('Price (low to high)');
     }
 
     async getAllPrices() {
-        const pricesText = await Promise.all(this.itemPrices.map(el => el.getText()));
-        return pricesText.map(p => parseFloat(p.replace('$','')));
+        const prices = await this.inventoryPrices.map(async (el) => {
+            const text = await el.getText();
+            return parseFloat(text.replace('$', ''));
+        });
+        return Promise.all(prices);
     }
 
-    addItemToCart(itemName) {
-        return $(`//div[text()="${itemName}"]/ancestor::div[@class="inventory_item"]//button[text()="Add to cart"]`).click();
+    async addItem(itemName) {
+        await this.addToCartButton(itemName).click();
     }
 
-    removeItemFromCart(itemName) {
-        return $(`//div[text()="${itemName}"]/ancestor::div[@class="inventory_item"]//button[text()="Remove"]`).click();
+    async removeItem(itemName) {
+        await this.removeButton(itemName).click();
     }
 
-    async getCartBadgeCount() {
-        if (await this.cartBadge.isExisting()) {
-            return parseInt(await this.cartBadge.getText());
-        }
-        return 0;
+    async getCartCount() {
+        if (!(await this.cartBadge.isExisting())) return 0;
+        return parseInt(await this.cartBadge.getText());
     }
 }
 
