@@ -26,5 +26,5 @@
     "include": [
         "test",
         "wdio.conf.js"
-    ]
+, "inventory-logic-wdio/test/login.page.ts"    ]
 }
